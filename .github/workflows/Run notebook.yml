@@ -26,7 +26,7 @@ jobs:
 
       - name: Execute notebook (fails if any cell raises an error)
         run: |
-          jupyter nbconvert --to notebook --execute apple_color_spaces_assignment.ipynb \
+          jupyter nbconvert --to notebook --execute apple-color-spaces-assignment.ipynb \
             --output executed.ipynb --ExecutePreprocessor.timeout=600
 
       - name: Export executed notebook to HTML
