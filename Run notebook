@@ -1,0 +1,41 @@
+name: Run notebook
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:        # lets you run it manually from the Actions tab
+
+jobs:
+  execute-notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute notebook (fails if any cell raises an error)
+        run: |
+          jupyter nbconvert --to notebook --execute apple_color_spaces_assignment.ipynb \
+            --output executed.ipynb --ExecutePreprocessor.timeout=600
+
+      - name: Export executed notebook to HTML
+        run: jupyter nbconvert --to html executed.ipynb --output report.html
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-report
+          path: |
+            executed.ipynb
+            report.html
